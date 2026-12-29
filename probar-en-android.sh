@@ -15,8 +15,17 @@ adb exec-out screencap -p > pantalla.png
 if [ -n "${2:-}" ]; then
   adb uninstall $P >/dev/null 2>&1; adb install -r "$2" || exit 1
   adb shell am start -W -n $P/.MainActivity
-  ver 'Aprende con Samu'; for i in $(seq 8); do adb shell input swipe 500 1700 500 300 200; done
-  ver 'Actualizar app' || echo "::error::La versión vieja no mostró el botón Actualizar app"
+  ver 'Aprende con Samu'
+  sleep 10   # dar tiempo a consultar version.json publicado
+  # bajar por el borde izquierdo para no tocar ningún botón
+  encontrado=0
+  for i in $(seq 6); do
+    adb shell input swipe 40 1700 40 500 400; sleep 2
+    adb shell uiautomator dump /sdcard/v.xml >/dev/null 2>&1; adb exec-out cat /sdcard/v.xml > v.xml 2>/dev/null
+    grep -q 'Actualizar app' v.xml && { encontrado=1; break; }
+  done
+  if [ "$encontrado" = 1 ]; then echo "::notice::La versión vieja ve el botón Actualizar app";
+  else mal=1; echo "::error::La versión vieja no mostró el botón Actualizar app. En pantalla: $(grep -o ' text=\"[^\"]\+\"' v.xml | tr '\n' ' ' | cut -c1-900)"; fi
   adb uninstall $P >/dev/null 2>&1
 fi
 exit $mal
