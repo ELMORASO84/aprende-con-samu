@@ -28,7 +28,7 @@ jobs:
           ram-size: 4096M
           disable-animations: true
           emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect
-          script: ./probar-en-android.sh descargas/aprende-con-samu.apk
+          script: ./probar-en-android.sh descargas/aprende-con-samu.apk descargas/prueba-vieja.apk
       - uses: actions/upload-artifact@v4
         if: always()
         with:

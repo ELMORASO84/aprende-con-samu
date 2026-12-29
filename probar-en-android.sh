@@ -10,4 +10,13 @@ ver 'Aprende con Samu' && ver 'Empezar lección 1' && tocar 'Empezar lección 1'
 adb shell input swipe 500 1800 500 200 150; adb shell input swipe 500 1800 500 200 150; ver 'Versión actual'
 E1=$(adb logcat -d | grep -E "ANR in $P|FATAL EXCEPTION|AndroidRuntime.*$P|chromium.*(Uncaught|ERROR:CONSOLE)" | head -5 | tr '\n' ' '); [ -n "$E1" ] && { echo "::error::$E1"; mal=1; }
 echo "::notice::WebView $(adb shell dumpsys webviewupdate | grep -m1 'Current WebView' | tr -d '\r')"
-adb exec-out screencap -p > pantalla.png; exit $mal
+adb exec-out screencap -p > pantalla.png
+# Una versión vieja debe ver el botón "Actualizar app" (comprueba que la app consulta la versión publicada).
+if [ -n "${2:-}" ]; then
+  adb uninstall $P >/dev/null 2>&1; adb install -r "$2" || exit 1
+  adb shell am start -W -n $P/.MainActivity
+  ver 'Aprende con Samu'; for i in $(seq 8); do adb shell input swipe 500 1700 500 300 200; done
+  ver 'Actualizar app' || echo "::error::La versión vieja no mostró el botón Actualizar app"
+  adb uninstall $P >/dev/null 2>&1
+fi
+exit $mal
