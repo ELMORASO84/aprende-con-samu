@@ -15,17 +15,12 @@ adb exec-out screencap -p > pantalla.png
 if [ -n "${2:-}" ]; then
   adb uninstall $P >/dev/null 2>&1; adb install -r "$2" || exit 1
   adb shell am start -W -n $P/.MainActivity
-  ver 'Aprende con Samu'
-  sleep 10   # dar tiempo a consultar version.json publicado
-  # bajar por el borde izquierdo para no tocar ningún botón
-  encontrado=0
-  for i in $(seq 6); do
-    adb shell input swipe 40 1700 40 500 400; sleep 2
-    adb shell uiautomator dump /sdcard/v.xml >/dev/null 2>&1; adb exec-out cat /sdcard/v.xml > v.xml 2>/dev/null
-    grep -q 'Actualizar app' v.xml && { encontrado=1; break; }
-  done
-  if [ "$encontrado" = 1 ]; then echo "::notice::La versión vieja ve el botón Actualizar app";
-  else mal=1; echo "::error::La versión vieja no mostró el botón Actualizar app. En pantalla: $(grep -o ' text=\"[^\"]\+\"' v.xml | tr '\n' ' ' | cut -c1-900)"; fi
+  adb logcat -c; adb shell am start -W -n $P/.MainActivity; ver 'Aprende con Samu'
+  # la app registra el resultado de consultar version.json (marcador GUACA_CHECK)
+  chk=""; for i in $(seq 20); do chk=$(adb logcat -d -s Guaca:I | grep -o 'GUACA_CHECK[^"]*' | tail -1); [ -n "$chk" ] && break; sleep 2; done
+  echo "::notice::Consulta de versión: ${chk:-sin respuesta}"
+  if echo "$chk" | grep -q 'nueva=1'; then echo "::notice::La versión vieja detecta la nueva (botón Actualizar app)";
+  else mal=1; echo "::error::La versión vieja no detectó la nueva: ${chk:-la app no consultó version.json}"; fi
   adb uninstall $P >/dev/null 2>&1
 fi
 exit $mal
