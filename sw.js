@@ -1,10 +1,9 @@
 // Guarda el juego para que funcione sin internet y lo mantiene al día.
-// "Red primero": con internet trae lo último (toma los cambios sola); sin
-// internet usa lo guardado. Sube VERSION cuando quieras limpiar el caché.
-const VERSION = 'samu-v2';
+// "Red primero": con internet trae lo último; sin internet usa lo guardado.
+const VERSION = 'samu-v3';
 const FILES = ['./', './index.html', './manifest.webmanifest',
-  './content.js', './samu.js', './aventura.js',
-  './icon-192.png', './icon-512.png', './version-pwa.js', './sw-reg.js'];
+  './content.js', './samu.js', './aventura.js', './version-pwa.js', './sw-reg.js',
+  './diccionario.json', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)));
   self.skipWaiting();
