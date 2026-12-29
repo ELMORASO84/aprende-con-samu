@@ -1,0 +1,5 @@
+app/src/main/assets/juego/
+*.p12
+*.jks
+clave*.txt
+node_modules/
