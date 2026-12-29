@@ -3,6 +3,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -11,19 +12,23 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - name: Encender el emulador
+      - name: Permitir la aceleración (KVM)
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-          B=$ANDROID_HOME/cmdline-tools/latest/bin; I='system-images;android-35;google_apis;x86_64'
-          yes | $B/sdkmanager --licenses >/dev/null || true
-          $B/sdkmanager emulator platform-tools "$I" >/dev/null
-          echo no | $B/avdmanager create avd -n t -k "$I" -d pixel_6
-          echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH
-          nohup $ANDROID_HOME/emulator/emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect >emu.log 2>&1 &
-          timeout 600 $ANDROID_HOME/platform-tools/adb wait-for-device shell 'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 2; done'
-      - name: Instalar y abrir la app
-        run: ./probar-en-android.sh descargas/aprende-con-samu.apk
+          ls -l /dev/kvm || echo "sin KVM"
+      - name: Encender el emulador, instalar y abrir la app
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect
+          script: ./probar-en-android.sh descargas/aprende-con-samu.apk
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: pantalla, path: pantalla.png }
+        with:
+          name: pantalla
+          path: pantalla.png
