@@ -2,6 +2,10 @@ name: Probar en Android
 on:
   push:
     branches: [main]
+    paths:
+      - 'descargas/**'
+      - 'probar-en-android.sh'
+      - '.github/workflows/probar.yml'
   pull_request:
   workflow_dispatch:
 permissions:

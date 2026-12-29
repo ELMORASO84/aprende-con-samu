@@ -2,7 +2,13 @@
 
 Juego para aprender inglés desde cero, en español. Nivel A1: seis lecciones para escuchar, pronunciar y armar oraciones.
 
-## Instalar en Android
+## Jugar e instalar (recomendado)
+
+Abre en el teléfono con Chrome: **https://elmoraso84.github.io/aprende-con-samu/**
+
+Para instalarla como app: menú de Chrome (⋮) → "Agregar a la pantalla principal". Se abre a pantalla completa y se actualiza sola cada vez que entras con internet. La voz y el micrófono funcionan en Chrome.
+
+## Instalar en Android (APK, versión anterior)
 
 1. Abre este enlace en el teléfono: [descargar la app](https://github.com/ELMORASO84/aprende-con-samu/raw/main/descargas/aprende-con-samu.apk).
 2. Abre el archivo descargado. Android pedirá permiso para instalar apps desde el navegador: acéptalo.
